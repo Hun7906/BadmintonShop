@@ -1,0 +1,11 @@
+BadmintonShop | Windows và Android Studio | DucHieu2807/BadmintonApp @342d1ec
+1. Giải nén vào đường dẫn ngắn như D:\BadmintonApp. Cài Node.js 22 và Android Studio hỗ trợ AGP 9.4.1. Cần Internet khi cài lần đầu.
+2. Mở ChayBackend.cmd. Lần đầu tệp tạo backend\.env cho máy ảo, cài gói npm, tạo SQLite và dữ liệu mẫu. Giữ cửa sổ mở. Thử http://localhost:3000/admin trên PC. Nếu lỗi hãy xem thông báo trong cửa sổ. Có thể chạy thủ công trong CMD tại backend mới bằng từng lệnh
+copy .env.example .env
+npm run setup
+npm start
+Bản .env.example mặc định mở trên mọi giao diện mạng. Khi chạy thủ công hãy đặt HOST=127.0.0.1 và thay JWT_SECRET trong .env trước khi chạy. Chỉ dùng dữ liệu thử nghiệm.
+3. Android Studio > Open > chọn thư mục chứa settings.gradle.kts. Không mở riêng MainActivity.kt. Cài SDK Platform 37 trong SDK Manager. Gradle daemon yêu cầu JDK 25, nếu Gradle không tự tải được hãy cài JDK 25. Chờ Sync hoàn tất.
+4. Device Manager > tạo máy ảo API 37, chọn module app rồi Run. Máy ảo kết nối tới 10.0.2.2:3000. Nếu dùng máy thật xem backend/README.md và chỉnh HOST cho mạng LAN tin cậy.
+5. Đăng nhập khách an.nguyen@gmail.com / 123456 hoặc admin@badmintonshop.com / admin123. Lần sau mở lại ChayBackend.cmd trước khi Run.
+Gói giữ nguyên các tệp nguồn GitHub, bỏ .idea để Android Studio tự tạo. Tệp MainActivity.kt ở ngoài app không thuộc module. Sửa bản trong app/src/main/java/com/example/badmintonshop.

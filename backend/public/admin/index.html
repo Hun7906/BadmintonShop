@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BadmintonShop — Trang Quản Trị Admin</title>
+  <link rel="stylesheet" href="/admin/styles.css" />
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="login-wrapper hidden">
+    <div class="login-card">
+      <div class="brand-row">
+        <span class="brand-logo">🏸 BADMINTON</span>
+        <span class="brand-badge">ADMIN</span>
+      </div>
+      <p class="subtitle">Hệ thống quản trị cửa hàng cầu lông</p>
+
+      <form id="login-form">
+        <label>Email quản trị</label>
+        <input id="login-email" type="email" value="admin@badmintonshop.com" required placeholder="admin@badmintonshop.com" />
+
+        <label>Mật khẩu</label>
+        <input id="login-password" type="password" value="admin123" required placeholder="••••••••" />
+
+        <div id="login-error" class="alert-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full" id="login-btn">Đăng nhập quản trị</button>
+      </form>
+      <p class="hint">Tài khoản mặc định: <code>admin@badmintonshop.com</code> / <code>admin123</code></p>
+    </div>
+  </div>
+
+  <!-- MAIN ADMIN DASHBOARD -->
+  <div id="app-view" class="app-layout hidden">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <span class="brand-logo">🏸 BADMINTON</span>
+          <span class="brand-badge">ADMIN</span>
+        </div>
+        <div class="admin-user" id="admin-user-label"></div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="products">📦 Kho Sản Phẩm</button>
+        <button class="nav-item" data-tab="orders">🧾 Quản Lý Đơn Hàng</button>
+        <button class="nav-item" data-tab="users">👥 Khách Hàng</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="refresh-all-btn" class="btn btn-outline btn-full">🔄 Làm mới dữ liệu</button>
+        <button id="logout-btn" class="btn btn-danger-outline btn-full">🚪 Đăng xuất</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- STATS BAR -->
+      <section class="stats-grid" id="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Tổng Doanh Thu</div>
+          <div class="stat-value accent-green" id="stat-revenue">0 ₫</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Đang Chuẩn Bị / Đan Cước</div>
+          <div class="stat-value accent-amber" id="stat-preparing">0 đơn</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Tổng Sản Phẩm</div>
+          <div class="stat-value accent-blue" id="stat-products">0 mẫu</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Khách Hàng</div>
+          <div class="stat-value accent-teal" id="stat-customers">0 người</div>
+        </div>
+      </section>
+
+      <div id="low-stock-banner" class="low-stock-banner hidden"></div>
+
+      <!-- TAB: PRODUCTS -->
+      <section id="tab-products" class="tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>Quản Lý Kho Sản Phẩm</h2>
+            <p class="muted">Mọi thay đổi được lưu trực tiếp vào CSDL và đồng bộ tức thì sang app khách hàng.</p>
+          </div>
+          <button id="open-add-product-btn" class="btn btn-primary">+ Thêm Sản Phẩm Mới</button>
+        </div>
+
+        <div class="toolbar">
+          <input id="product-search" type="search" placeholder="Tìm theo tên hoặc thương hiệu..." />
+          <select id="product-category-filter">
+            <option value="">Tất cả danh mục</option>
+            <option value="RACKET">Vợt Cầu Lông</option>
+            <option value="SHOES">Giày Cầu Lông</option>
+            <option value="STRING">Cước Đan Vợt</option>
+            <option value="APPAREL">Quần Áo Thể Thao</option>
+            <option value="ACCESSORY">Phụ Kiện</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sản phẩm</th>
+                <th>Danh mục</th>
+                <th>Giá bán</th>
+                <th>Tồn kho</th>
+                <th>Hiển thị</th>
+                <th class="text-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="products-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB: ORDERS -->
+      <section id="tab-orders" class="tab-panel hidden">
+        <div class="panel-header">
+          <div>
+            <h2>Quản Lý Đơn Hàng</h2>
+            <p class="muted">Cập nhật trạng thái đơn hàng sẽ gửi thông báo trực tiếp tới app khách hàng.</p>
+          </div>
+          <select id="order-status-filter">
+            <option value="">Tất cả trạng thái</option>
+            <option value="PREPARING">Đang chuẩn bị hàng</option>
+            <option value="SHIPPING">Đang giao hàng</option>
+            <option value="COMPLETED">Giao hàng thành công</option>
+            <option value="CANCELLED">Đã hủy</option>
+          </select>
+        </div>
+        <div id="orders-list" class="orders-list"></div>
+      </section>
+
+      <!-- TAB: USERS -->
+      <section id="tab-users" class="tab-panel hidden">
+        <div class="panel-header">
+          <div>
+            <h2>Danh Sách Tài Khoản</h2>
+            <p class="muted">Tài khoản khách hàng và quản trị viên đã đăng ký trên hệ thống.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Họ tên</th>
+                <th>Email</th>
+                <th>Vai trò</th>
+                <th>Số điện thoại</th>
+                <th>Số đơn hàng</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- PRODUCT ADD / EDIT MODAL -->
+  <div id="product-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Thêm Sản Phẩm Mới</h3>
+        <button class="icon-btn" id="close-modal-btn" title="Đóng">✕</button>
+      </div>
+      <form id="product-form">
+        <input type="hidden" id="prod-id" />
+
+        <div class="form-grid">
+          <div class="form-group span-2">
+            <label>Tên sản phẩm *</label>
+            <input id="prod-name" required placeholder="VD: Yonex Astrox 100ZZ Kurenai" />
+          </div>
+
+          <div class="form-group">
+            <label>Thương hiệu *</label>
+            <input id="prod-brand" required value="Yonex" placeholder="Yonex, Victor, Li-Ning..." />
+          </div>
+
+          <div class="form-group">
+            <label>Danh mục *</label>
+            <select id="prod-category">
+              <option value="RACKET">Vợt Cầu Lông (RACKET)</option>
+              <option value="SHOES">Giày Cầu Lông (SHOES)</option>
+              <option value="STRING">Cước Đan Vợt (STRING)</option>
+              <option value="APPAREL">Quần Áo Thể Thao (APPAREL)</option>
+              <option value="ACCESSORY">Phụ Kiện (ACCESSORY)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Giá bán (VND) *</label>
+            <input id="prod-price" type="number" min="0" step="1000" required value="4000000" />
+          </div>
+
+          <div class="form-group">
+            <label>Giá gốc (VND)</label>
+            <input id="prod-original-price" type="number" min="0" step="1000" placeholder="Tùy chọn" />
+          </div>
+
+          <div class="form-group">
+            <label>Số lượng tồn kho *</label>
+            <input id="prod-stock" type="number" min="0" required value="10" />
+          </div>
+
+          <div class="form-group span-2">
+            <label>Ảnh sản phẩm (.png, .jpg, .jpeg, .webp, .gif — tối đa 5MB)</label>
+            <input type="hidden" id="prod-image" />
+            <div class="upload-box" id="upload-dropzone">
+              <img id="prod-image-preview" class="upload-preview hidden" alt="Xem trước ảnh" />
+              <div class="upload-controls">
+                <input id="prod-image-file" type="file" accept=".png,.jpg,.jpeg,.webp,.gif,.avif,image/png,image/jpeg,image/webp,image/gif,image/avif" class="hidden" />
+                <div class="upload-btn-row">
+                  <button type="button" class="btn btn-outline btn-sm" id="pick-image-btn">📁 Chọn ảnh từ máy</button>
+                  <button type="button" class="btn btn-danger-outline btn-sm hidden" id="clear-image-btn">Xóa ảnh</button>
+                </div>
+                <div id="upload-status" class="upload-status">Kéo thả ảnh vào đây hoặc bấm chọn file (.png, .jpeg, .webp...)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Spec Section -->
+          <div id="spec-racket" class="spec-box span-2">
+            <div class="spec-title">Thông số vợt</div>
+            <div class="form-grid-4">
+              <div class="form-group">
+                <label>Trọng lượng</label>
+                <select id="spec-weight">
+                  <option value="U4">4U (80-84g)</option>
+                  <option value="U3">3U (85-89g)</option>
+                  <option value="U5">5U (75-79g)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Điểm cân bằng</label>
+                <select id="spec-balance">
+                  <option value="HEAD_HEAVY">Nặng đầu (Công)</option>
+                  <option value="EVEN_BALANCE">Cân bằng</option>
+                  <option value="HEAD_LIGHT">Nhẹ đầu (Tốc độ)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Độ dẻo thân</label>
+                <select id="spec-flex">
+                  <option value="STIFF">Cứng</option>
+                  <option value="MEDIUM">Trung bình</option>
+                  <option value="FLEXIBLE">Dẻo (Trợ lực)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Mức căng tối đa (Lbs)</label>
+                <input id="spec-tension" type="number" min="18" max="36" value="28" />
+              </div>
+            </div>
+          </div>
+
+          <div id="spec-string" class="spec-box span-2 hidden">
+            <div class="form-group">
+              <label>Đường kính cước (VD: 0.65mm)</label>
+              <input id="spec-gauge" value="0.65mm" />
+            </div>
+          </div>
+
+          <div id="spec-shoes" class="spec-box span-2 hidden">
+            <div class="form-group">
+              <label>Các size giày (ngăn cách dấu phẩy, VD: 39,40,41,42,43)</label>
+              <input id="spec-sizes" value="39,40,41,42,43" />
+            </div>
+          </div>
+
+          <div class="form-group span-2">
+            <label>Mô tả chi tiết</label>
+            <textarea id="prod-desc" rows="3" placeholder="Mô tả sản phẩm..."></textarea>
+          </div>
+
+          <div class="checkbox-row span-2">
+            <label class="checkbox-label">
+              <input type="checkbox" id="prod-featured" checked />
+              Hiển thị ở mục <strong>Nổi bật (Trang chủ)</strong>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="prod-bestseller" />
+              Đánh dấu <strong>Bán chạy (Best Seller)</strong>
+            </label>
+          </div>
+        </div>
+
+        <div id="modal-error" class="alert-error hidden"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancel-modal-btn">Hủy</button>
+          <button type="submit" class="btn btn-primary" id="save-product-btn">Lưu Sản Phẩm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/admin/app.js"></script>
+</body>
+</html>

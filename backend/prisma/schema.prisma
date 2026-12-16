@@ -1,0 +1,194 @@
+// =====================================================================
+//  BadmintonShop - Database schema (Prisma ORM)
+//
+//  Default: SQLite (file ./dev.db) -> zero setup.
+//  Switch to MySQL / PostgreSQL: change `provider` + DATABASE_URL in .env,
+//  then run `npx prisma db push`.
+//
+//  NOTE: enum-like columns are stored as String (SQLite compatibility) and
+//  validated in the API layer (src/constants.js). Their values are EXACTLY the
+//  Kotlin enum names used by the Android app (Gson serialises enums by name).
+// =====================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------
+// users: customer + admin accounts
+// ---------------------------------------------------------------------
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("CUSTOMER") // CUSTOMER | ADMIN
+  phone        String?
+  address      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  orders        Order[]
+  favorites     Favorite[]
+  notifications Notification[]
+  reviews       Review[]
+
+  @@map("users")
+}
+
+// ---------------------------------------------------------------------
+// products: catalogue. Admin CRUD, customers read-only.
+// Deleting = soft delete (isActive=false) so old orders keep their history.
+// ---------------------------------------------------------------------
+model Product {
+  id            String   @id @default(cuid())
+  name          String
+  brand         String
+  price         Float
+  originalPrice Float?
+  imageUrl      String
+  category      String // RACKET | SHOES | STRING | APPAREL | ACCESSORY
+  stockQuantity Int      @default(0)
+  rating        Float    @default(5.0)
+  reviewCount   Int      @default(0)
+  description   String   @default("")
+  isBestSeller  Boolean  @default(false)
+  isFeatured    Boolean  @default(false)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  spec            ProductSpec?
+  orderItems      OrderItem[]  @relation("OrderItemProduct")
+  stringForItems  OrderItem[]  @relation("OrderItemString")
+  favorites       Favorite[]
+  reviews         Review[]
+
+  @@index([category])
+  @@index([brand])
+  @@index([isActive])
+  @@map("products")
+}
+
+// ---------------------------------------------------------------------
+// product_specs: 1-1 technical specs (racket / string / shoes)
+// ---------------------------------------------------------------------
+model ProductSpec {
+  productId     String  @id
+  weight        String? // U3 | U4 | U5
+  balance       String? // HEAD_HEAVY | EVEN_BALANCE | HEAD_LIGHT
+  flex          String? // STIFF | MEDIUM | FLEXIBLE
+  maxTensionLbs Int?
+  stringGauge   String? // "0.65mm"
+  shoeSizes     String? // CSV "39,40,41"
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("product_specs")
+}
+
+// ---------------------------------------------------------------------
+// orders + order_items
+// Prices are SNAPSHOTS taken at checkout time (product price may change later).
+// ---------------------------------------------------------------------
+model Order {
+  id              String   @id // "ORD-123456"
+  userId          String?
+  customerName    String
+  customerPhone   String
+  customerAddress String
+  totalAmount     Float
+  paymentMethod   String   @default("CASH") // CASH | VIETQR
+  status          String   @default("PREPARING") // PREPARING | SHIPPING | COMPLETED | CANCELLED
+  note            String?
+  cancelReason    String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user  User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items OrderItem[]
+
+  @@index([userId])
+  @@index([status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id               String  @id @default(cuid())
+  orderId          String
+  productId        String
+  productName      String
+  unitPrice        Float
+  quantity         Int
+  stringProductId  String?
+  stringName       String?
+  stringPrice      Float   @default(0)
+  stringTensionLbs Int?
+  selectedSize     String?
+  lineTotal        Float
+
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product       Product  @relation("OrderItemProduct", fields: [productId], references: [id])
+  stringProduct Product? @relation("OrderItemString", fields: [stringProductId], references: [id])
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+// ---------------------------------------------------------------------
+// favorites (wishlist): N-N users <-> products
+// ---------------------------------------------------------------------
+model Favorite {
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([userId, productId])
+  @@map("favorites")
+}
+
+// ---------------------------------------------------------------------
+// notifications: generated by the server (order created / status changed ...)
+// ---------------------------------------------------------------------
+model Notification {
+  id             String   @id @default(cuid())
+  userId         String
+  title          String
+  message        String
+  type           String   @default("SYSTEM") // ORDER_STATUS | PROMOTION | SYSTEM
+  isRead         Boolean  @default(false)
+  relatedOrderId String?
+  createdAt      DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@map("notifications")
+}
+
+// ---------------------------------------------------------------------
+// reviews: product rating -> products.rating / reviewCount are recalculated
+// ---------------------------------------------------------------------
+model Review {
+  id         String   @id @default(cuid())
+  productId  String
+  userId     String
+  rating     Float
+  comment    String
+  stringUsed String?
+  createdAt  DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("reviews")
+}
