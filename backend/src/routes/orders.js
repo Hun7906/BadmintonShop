@@ -108,9 +108,7 @@ router.post('/', validate(createOrderSchema), asyncHandler(async (req, res) => {
       };
     });
 
-    // atomic stock decrement: only succeeds if enough stock is left
     for (const [productId, qty] of needed) {
-      // eslint-disable-next-line no-await-in-loop
       const result = await tx.product.updateMany({
         where: { id: productId, stockQuantity: { gte: qty } },
         data: { stockQuantity: { decrement: qty } },

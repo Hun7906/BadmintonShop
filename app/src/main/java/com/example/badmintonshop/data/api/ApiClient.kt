@@ -11,10 +11,7 @@ import java.util.concurrent.TimeUnit
 
 object ApiClient {
 
-    /**
-     * Default Android Emulator -> host machine localhost:3000.
-     * If testing on a physical phone over Wi-Fi, change to your PC's LAN IP (e.g. "http://192.168.1.10:3000/").
-     */
+
     const val BASE_URL = "http://127.0.0.1:3000/"
 
     @Volatile
@@ -52,11 +49,6 @@ object ApiClient {
             .build()
             .create(BadmintonApiService::class.java)
     }
-
-    /**
-     * Resolve relative backend image paths (e.g. "/uploads/prod_123.png") into a full URL
-     * pointing at BASE_URL so Coil AsyncImage can load them on Emulator or LAN devices.
-     */
     fun resolveImageUrl(imageUrl: String): String {
         val trimmed = imageUrl.trim()
         if (trimmed.isEmpty() || trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
@@ -67,7 +59,6 @@ object ApiClient {
         return "$base$path"
     }
 
-    /** Extract the Vietnamese error message from backend JSON `{"error": "..."}`. */
     fun extractErrorMessage(response: Response<*>, fallback: String = "Lỗi kết nối máy chủ"): String {
         val raw = try {
             response.errorBody()?.string()

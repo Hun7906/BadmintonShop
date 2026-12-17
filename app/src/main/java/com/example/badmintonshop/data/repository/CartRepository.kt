@@ -26,7 +26,6 @@ class CartRepository {
             it.stringTensionLbs == stringTensionLbs &&
             it.selectedSize == selectedSize
         }
-
         if (existingIndex >= 0) {
             val item = currentList[existingIndex]
             currentList[existingIndex] = item.copy(quantity = item.quantity + quantity)

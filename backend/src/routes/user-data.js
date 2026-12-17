@@ -21,7 +21,7 @@ wishlist.get('/', asyncHandler(async (req, res) => {
   res.json(await favoriteIds(req.user.id));
 }));
 
-// POST /api/v1/wishlist/:productId/toggle -> { favorite: bool, productIds: [...] }
+
 wishlist.post('/:productId/toggle', asyncHandler(async (req, res) => {
   const { productId } = req.params;
   const product = await prisma.product.findUnique({ where: { id: productId } });
@@ -42,31 +42,25 @@ notifications.use(requireAuth);
 const listFor = async (userId) => (await prisma.notification.findMany({
   where: { userId }, orderBy: { createdAt: 'desc' }, take: 100,
 })).map(serializeNotification);
-
-// GET /api/v1/notifications -> AppNotification[]
 notifications.get('/', asyncHandler(async (req, res) => {
   res.json(await listFor(req.user.id));
 }));
 
-// PUT /api/v1/notifications/read-all
 notifications.put('/read-all', asyncHandler(async (req, res) => {
   await prisma.notification.updateMany({ where: { userId: req.user.id, isRead: false }, data: { isRead: true } });
   res.json(await listFor(req.user.id));
 }));
 
-// PUT /api/v1/notifications/:id/read
 notifications.put('/:id/read', asyncHandler(async (req, res) => {
   await prisma.notification.updateMany({ where: { id: req.params.id, userId: req.user.id }, data: { isRead: true } });
   res.json(await listFor(req.user.id));
 }));
 
-// DELETE /api/v1/notifications/read  -> delete all read notifications
 notifications.delete('/read', asyncHandler(async (req, res) => {
   await prisma.notification.deleteMany({ where: { userId: req.user.id, isRead: true } });
   res.json(await listFor(req.user.id));
 }));
 
-// DELETE /api/v1/notifications/:id
 notifications.delete('/:id', asyncHandler(async (req, res) => {
   await prisma.notification.deleteMany({ where: { id: req.params.id, userId: req.user.id } });
   res.json(await listFor(req.user.id));

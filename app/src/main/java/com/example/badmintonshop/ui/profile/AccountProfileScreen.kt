@@ -67,7 +67,6 @@ internal fun AccountProfileScreen(
     val dirty = user?.let {
         name != it.name || phone != it.phone.orEmpty() || address != it.address.orEmpty() || pending != null
     } ?: false
-
     fun navigate(action: () -> Unit) {
         if (!busy) {
             if (dirty) leave = action else action()

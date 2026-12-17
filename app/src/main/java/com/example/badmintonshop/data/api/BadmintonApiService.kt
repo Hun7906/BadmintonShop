@@ -60,37 +60,26 @@ data class SyncStateResponse(
 )
 
 interface BadmintonApiService {
-
-    // ---- Auth ----
     @POST("api/v1/auth/login")
     suspend fun login(@Body request: LoginRequest): Response<AuthResponse>
-
     @POST("api/v1/auth/register")
     suspend fun register(@Body request: RegisterRequest): Response<AuthResponse>
-
     @GET("api/v1/auth/me")
     suspend fun getMe(): Response<User>
-
     @PUT("api/v1/auth/me")
     suspend fun updateAdminProfile(@Body data: AdminProfileUpdate): Response<User>
-
-    // ---- Products ----
     @GET("api/v1/products")
     suspend fun getProducts(
         @Query("category") category: String? = null,
         @Query("brand") brand: String? = null,
         @Query("search") search: String? = null
     ): Response<List<Product>>
-
     @GET("api/v1/products/{id}")
     suspend fun getProductById(@Path("id") id: String): Response<Product>
-
     @POST("api/v1/products")
     suspend fun createProduct(@Body product: Product): Response<Product>
-
     @PUT("api/v1/products/{id}")
     suspend fun updateProduct(@Path("id") id: String, @Body product: Product): Response<Product>
-
     @DELETE("api/v1/products/{id}")
     suspend fun deleteProduct(@Path("id") id: String): Response<Unit>
 

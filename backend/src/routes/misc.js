@@ -37,7 +37,6 @@ reviews.post('/', requireAuth, validate(reviewSchema), asyncHandler(async (req, 
   const { productId } = req.params;
   const product = await prisma.product.findUnique({ where: { id: productId } });
   if (!product || !product.isActive) throw new ApiError(404, 'Không tìm thấy sản phẩm');
-
   const review = await prisma.$transaction(async (tx) => {
     const created = await tx.review.create({
       data: {
